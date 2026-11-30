@@ -4,11 +4,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.scm.prakash.entities.Providers;
 import com.scm.prakash.entities.User;
 import com.scm.prakash.forms.UserForm;
 import com.scm.prakash.helpers.Message;
@@ -17,6 +20,7 @@ import com.scm.prakash.services.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+
 @Controller 
 public class PageController {
     @Autowired 
@@ -25,9 +29,12 @@ public class PageController {
      @RequestMapping("/home")
     public String home(Model model){
         System.out.println("test chal rahah hai");
-     
-
         return "home";
+    }
+      @RequestMapping("/")
+    public String index(){
+        System.out.println("test chal rahah hai");
+        return "redirect:/home";
     }
     // about 
     @RequestMapping("/about")
@@ -42,14 +49,14 @@ public class PageController {
         return "service";
     }
     // contact
-    @RequestMapping("/contact")
+    @GetMapping ("/contact")
     public  String contact(){
         System.out.println("contact page oage per aa gaya hai kay");
         return  new String("contact");
     }
 
-    @RequestMapping("/login")
-    public  String login(@RequestParam String param){
+    @GetMapping ("/login")
+    public  String login(){
         System.out.println("Login page per aa gaya hai kay");
         return new String("login");
     }
@@ -60,7 +67,6 @@ public class PageController {
       UserForm userForm=new UserForm();
       //if you want send default data
       model.addAttribute("userForm",userForm);
-
         return "register";
     }
 
@@ -73,17 +79,11 @@ public class PageController {
         //UserForm
         System.out.println(userForm);
         // validate form data
-
- if(rBindingResult.hasErrors()){
-    return "register";
- }
-
+        if(rBindingResult.hasErrors()){
+            return "register";
+        }
         //TODO: Validate userForm(Next Video)
-
-
         // save to database
-
-
         // userservice
         //userForm ->user
         // User user=User.builder()
@@ -96,31 +96,24 @@ public class PageController {
         // .build();
 
         // use the method 
-         User user=new User();
+        User user=new User();
         user.setName(userForm.getName());
         user.setEmail(userForm.getEmail());
         user.setPassword(userForm.getPassword());
         user.setPhoneNumber(userForm.getPhoneNumber());
         user.setAbout(userForm.getAbout());
-         user.setProfilePic(null);
-       
-       User saveUser= userService.saveUser(user);
-       System.out.println("user saved:");
+        user.setProfilePic(null);
+        user.setProvider(Providers.SELF);
 
-
+        User saveUser= userService.saveUser(user);
+        System.out.println("user saved:");
 
         //message="Registration Successful"
-
         // add the message:
-     Message message=   Message.builder().content("Registration Successful").type(MessageType.green).build();
+        Message message = Message.builder().content("Registration Successful").type(MessageType.green).build();
         session.setAttribute("message",message);
 
-
-
-       // redirect to login page
-        return "redirect:/register";
+        // redirect to login page
+        return "redirect:/login";
     }
-
-    
-
 }
