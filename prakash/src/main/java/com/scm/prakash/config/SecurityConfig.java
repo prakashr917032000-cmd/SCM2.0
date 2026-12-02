@@ -56,21 +56,24 @@ public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws
     httpSecurity.formLogin((formLogin)->{
         formLogin.loginPage("/login");
         formLogin.loginProcessingUrl("/authenticate");
-        formLogin.successForwardUrl("/user/dashboard");
-        formLogin.failureForwardUrl("/login?error=true");
+        formLogin.successForwardUrl("/user/profile");
+       // formLogin.failureForwardUrl("/login?error=true");
+       //formLogin.defaultSuccessUrl("/home");
         formLogin.usernameParameter("email");
         formLogin.passwordParameter("password");
     });
     httpSecurity.csrf(AbstractHttpConfigurer::disable);
-    httpSecurity.logout((logoutForm)->{
-        logoutForm.logoutUrl("/do-logout");
-        logoutForm.logoutSuccessUrl("/login?logout=true");
-    });
+  
 
     // oauth config
     httpSecurity.oauth2Login((oauth)->{
         oauth.loginPage("/login");
         oauth.successHandler(handler);
+    });
+
+      httpSecurity.logout((logoutForm)->{
+        logoutForm.logoutUrl("/do-logout");
+        logoutForm.logoutSuccessUrl("/login?logout=true");
     });
     return httpSecurity.build();
 }

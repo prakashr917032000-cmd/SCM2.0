@@ -87,5 +87,10 @@ public class UserServiceImpl implements  UserService{
       return Optional.ofNullable(user3);
 
     }
+
+    @Override
+    public User getUserByEmail(String email) {
+     return userRepo.findByEmail(email).orElse(null);
+    }
     
 }

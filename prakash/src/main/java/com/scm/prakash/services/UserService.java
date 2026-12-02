@@ -15,6 +15,7 @@ public interface UserService {
     boolean isUserExistByEmail(String userId);
 
     List<User>getAllUsers();
+    User getUserByEmail(String email);
 
     
 }

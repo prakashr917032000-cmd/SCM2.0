@@ -54,14 +54,14 @@ public class PageController {
         System.out.println("contact page oage per aa gaya hai kay");
         return  new String("contact");
     }
-
+// this is showing login
     @GetMapping ("/login")
     public  String login(){
         System.out.println("Login page per aa gaya hai kay");
         return new String("login");
     }
 
-      //login
+      // registartion page
     @RequestMapping("/register")
     public  String register(Model  model){
       UserForm userForm=new UserForm();
