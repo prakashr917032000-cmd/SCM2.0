@@ -13,7 +13,7 @@ import lombok.Setter;
 @Builder 
 public class Message {
     private String content;
-    @Builder .Default
+    @Builder.Default
     private MessageType type=MessageType.blue;
     
 }
