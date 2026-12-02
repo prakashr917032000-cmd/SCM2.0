@@ -1,5 +1,11 @@
 package com.scm.prakash.controllers;
 
+
+
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -16,6 +22,7 @@ import com.scm.prakash.helpers.Helper;
 import com.scm.prakash.helpers.Message;
 import com.scm.prakash.helpers.MessageType;
 import com.scm.prakash.services.ContactService;
+import com.scm.prakash.services.ImageService;
 import com.scm.prakash.services.UserService;
 
 import jakarta.servlet.http.HttpSession;
@@ -24,6 +31,9 @@ import jakarta.validation.Valid;
 @Controller 
 @RequestMapping("/user/contacts")
 public class ContactController {
+    private Logger logger=LoggerFactory.getLogger(ContactController.class);
+    @Autowired 
+    private ImageService imageService;
     @Autowired 
     private ContactService contactService;
     @Autowired 
@@ -54,8 +64,16 @@ public class ContactController {
   String username=Helper.getEmailOfLoggedInUser(authentication);
   // form -->contact
   User user=userService.getUserByEmail(username);
+ String filename=UUID.randomUUID().toString();
+// image process
+logger.info("file infomation :{}", contactForm.getContactImage());
+
+// upload 
+ String fileURL=imageService.uploadImage(contactForm.getContactImage(),filename);
+
    Contact contact=new Contact();
 
+   contact.setName(contactForm.getName());
    contact.setFavorite(contactForm.isFavorite());
    contact.setEmail(contactForm.getEmail());
    contact.setPhoneNumber(contactForm.getPhoneNumber());
@@ -64,6 +82,8 @@ public class ContactController {
    contact.setUser(user);
    contact.setLinkedInLink(contactForm.getLinkedInLink());
    contact.setWebsiteLink(contactForm.getWebsiteLink());
+   contact.setPicture(fileURL);
+   contact.setCloudinaryImagePublicId(filename);
    contactService.save(contact);
    System.out.println(">>>>>>>>>>>>>>>>>>>>>>>>>>" + contactForm);
    

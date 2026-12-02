@@ -30,5 +30,9 @@ public class ContactForm {
     private boolean favorite;
     private String websiteLink;
     private String linkedInLink;
+  //annotation create karenge jo file validate
+  // size
+  // resolution
+  //type  
     private MultipartFile contactImage;
 }
