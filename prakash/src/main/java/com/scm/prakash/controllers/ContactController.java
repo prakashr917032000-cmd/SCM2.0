@@ -1,12 +1,11 @@
 package com.scm.prakash.controllers;
 
-
-
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,10 +13,13 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.scm.prakash.entities.Contact;
 import com.scm.prakash.entities.User;
 import com.scm.prakash.forms.ContactForm;
+import com.scm.prakash.forms.ContactSearchForm;
+import com.scm.prakash.helpers.AppConstants;
 import com.scm.prakash.helpers.Helper;
 import com.scm.prakash.helpers.Message;
 import com.scm.prakash.helpers.MessageType;
@@ -28,72 +30,124 @@ import com.scm.prakash.services.UserService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
-@Controller 
+@Controller
 @RequestMapping("/user/contacts")
 public class ContactController {
-    private Logger logger=LoggerFactory.getLogger(ContactController.class);
-    @Autowired 
+
+    private Logger logger = LoggerFactory.getLogger(ContactController.class);
+
+    @Autowired
     private ImageService imageService;
-    @Autowired 
+    @Autowired
     private ContactService contactService;
-    @Autowired 
+    @Autowired
     private UserService userService;
-    //add contact page:handler
+
+    // add contact page:handler
     @RequestMapping("/add")
-    public String addContactView(Model model){
+    public String addContactView(Model model) {
         ContactForm contactForm = new ContactForm();
         model.addAttribute("contactForm", contactForm);
         return "user/add_contact";
     }
-    @RequestMapping(value ="/add", method = RequestMethod.POST)
-    public  String saveContact(@Valid  @ModelAttribute   ContactForm contactForm,Authentication authentication, BindingResult result,HttpSession session){
-     
-        // process the from data
-     // validate from
 
-     if(result.hasErrors()){
-        session.setAttribute("message",Message.builder()
-    .content("please correct the following errors")
-.type(MessageType.red)
-.build());
+    @RequestMapping(value = "/add", method = RequestMethod.POST)
+    public String saveContact(@Valid @ModelAttribute ContactForm contactForm, Authentication authentication,
+            BindingResult result, HttpSession session) {
 
-        return "user/add_contact";
-     }
-     
-     
-  String username=Helper.getEmailOfLoggedInUser(authentication);
-  // form -->contact
-  User user=userService.getUserByEmail(username);
- String filename=UUID.randomUUID().toString();
-// image process
-logger.info("file infomation :{}", contactForm.getContactImage());
+        if (result.hasErrors()) {
+            session.setAttribute("message", Message.builder()
+                    .content("please correct the following errors")
+                    .type(MessageType.red)
+                    .build());
+            return "user/add_contact";
+        }
 
-// upload 
- String fileURL=imageService.uploadImage(contactForm.getContactImage(),filename);
+        String username = Helper.getEmailOfLoggedInUser(authentication);
+        User user = userService.getUserByEmail(username);
+        String filename = UUID.randomUUID().toString();
 
-   Contact contact=new Contact();
+        logger.info("file infomation :{}", contactForm.getContactImage());
+        String fileURL = imageService.uploadImage(contactForm.getContactImage(), filename);
 
-   contact.setName(contactForm.getName());
-   contact.setFavorite(contactForm.isFavorite());
-   contact.setEmail(contactForm.getEmail());
-   contact.setPhoneNumber(contactForm.getPhoneNumber());
-   contact.setAddress(contactForm.getAddress());
-   contact.setDescription(contactForm.getDescription());
-   contact.setUser(user);
-   contact.setLinkedInLink(contactForm.getLinkedInLink());
-   contact.setWebsiteLink(contactForm.getWebsiteLink());
-   contact.setPicture(fileURL);
-   contact.setCloudinaryImagePublicId(filename);
-   contactService.save(contact);
-   System.out.println(">>>>>>>>>>>>>>>>>>>>>>>>>>" + contactForm);
-   
+        Contact contact = new Contact();
+        contact.setName(contactForm.getName());
+        contact.setFavorite(contactForm.isFavorite());
+        contact.setEmail(contactForm.getEmail());
+        contact.setPhoneNumber(contactForm.getPhoneNumber());
+        contact.setAddress(contactForm.getAddress());
+        contact.setDescription(contactForm.getDescription());
+        contact.setUser(user);
+        contact.setLinkedInLink(contactForm.getLinkedInLink());
+        contact.setWebsiteLink(contactForm.getWebsiteLink());
+        contact.setPicture(fileURL);
+        contact.setCloudinaryImagePublicId(filename);
+        contactService.save(contact);
 
-// set message to be displayed on the view
-session.setAttribute("message",Message.builder()
-    .content("You have successfully add a new contact")
-.type(MessageType.green)
-.build());
+        session.setAttribute("message", Message.builder()
+                .content("You have successfully add a new contact")
+                .type(MessageType.green)
+                .build());
         return "redirect:/user/contacts/add";
+    }
 
+    // view contacts
+    @RequestMapping
+    public String viewContacts(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = AppConstants.PAGE_SIZE + "") int size,
+            @RequestParam(value = "sortBy", defaultValue = "name") String sortBy,
+            @RequestParam(value = "direction", defaultValue = "asc") String direction,
+            Model model, Authentication authentication) {
+
+        String username = Helper.getEmailOfLoggedInUser(authentication);
+        User user = userService.getUserByEmail(username);
+        Page<Contact> pageContact = contactService.getByUser(user, page, size, sortBy, direction);
+        model.addAttribute("pageContact", pageContact);
+        model.addAttribute("pageSize", AppConstants.PAGE_SIZE);
+        model.addAttribute("contactSearchForm", new ContactSearchForm());
+        return "user/contacts";
+    }
+
+    // search handler
+    @RequestMapping("/search")
+    public String searchHandler(
+            @ModelAttribute ContactSearchForm contactSearchForm,
+            @RequestParam(value = "size", defaultValue = AppConstants.PAGE_SIZE + "") int size,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "sortBy", defaultValue = "name") String sortBy,
+            @RequestParam(value = "direction", defaultValue = "asc") String direction,
+            Model model,
+            Authentication authentication) {
+
+        logger.info("field {} keyword {}", contactSearchForm.getField(), contactSearchForm.getValue());
+
+        var user = userService.getUserByEmail(Helper.getEmailOfLoggedInUser(authentication));
+        Page<Contact> pageContact = null;
+        if (contactSearchForm.getField().equalsIgnoreCase("name")) {
+            pageContact = contactService.searchByName(contactSearchForm.getValue(), size, page, sortBy, direction, user);
+        } else if (contactSearchForm.getField().equalsIgnoreCase("email")) {
+            pageContact = contactService.searchByEmail(contactSearchForm.getValue(), size, page, sortBy, direction, user);
+        } else if (contactSearchForm.getField().equalsIgnoreCase("phoneNumber")) {
+            pageContact = contactService.searchByPhoneNumber(contactSearchForm.getValue(), size, page, sortBy, direction, user);
+        }
+
+        model.addAttribute("contactSearchForm", contactSearchForm);
+        model.addAttribute("pageContact", pageContact);
+        model.addAttribute("pageSize", AppConstants.PAGE_SIZE);
+        return "user/search";
+    }
+
+    // delete contact
+    @RequestMapping("/delete/{contactId}")
+    public String deleteContact(
+            @org.springframework.web.bind.annotation.PathVariable("contactId") String contactId,
+            HttpSession session) {
+        contactService.delete(contactId);
+        session.setAttribute("message", Message.builder()
+                .content("Contact is Deleted successfully !!")
+                .type(MessageType.green)
+                .build());
+        return "redirect:/user/contacts";
     }
 }

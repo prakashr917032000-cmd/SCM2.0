@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  th:replace="~{base :: parent(~{::#content},~{::title},~{::script})}"
+>
+  <head>
+    <title>All Your Contacts</title>
+  </head>
+  <body>
+    <div id="content">
+      <div th:replace="~{user/sidebar :: sidebar}"></div>
+      <div class="sm:ml-64 p-4" style="padding-top: 100px">
+
+        <h1 class="text-4xl font-bold text-center mb-2">All Your Contacts</h1>
+        <p class="text-center text-gray-500 mb-6">List of all contacts...</p>
+
+        <!-- message -->
+        <div th:replace="~{message :: messagebox}"></div>
+
+        <!-- search bar -->
+        <form th:action="@{/user/contacts/search}" method="get" class="flex items-center space-x-2 mb-4">
+          <select
+            name="field"
+            class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="name">Name</option>
+            <option value="email">Email</option>
+            <option value="phoneNumber">Phone</option>
+          </select>
+          <div class="relative">
+            <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+              <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+            </div>
+            <input
+              type="text"
+              name="value"
+              placeholder="Search for users"
+              class="ps-10 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-blue-500 focus:border-blue-500 w-64"
+            />
+          </div>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+          >Search</button>
+        </form>
+
+        <!-- contacts table -->
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-6 py-3">NAME</th>
+                <th scope="col" class="px-6 py-3">PHONE</th>
+                <th scope="col" class="px-6 py-3">LINKS</th>
+                <th scope="col" class="px-6 py-3">ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                th:each="contact : ${pageContact}"
+                class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              >
+                <!-- NAME -->
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <div class="flex items-center space-x-3">
+                    <img
+                      th:src="${contact.picture != null ? contact.picture : 'https://flowbite.com/docs/images/logo.svg'}"
+                      class="w-10 h-10 rounded-full object-cover"
+                      alt="profile"
+                    />
+                    <div>
+                      <p class="font-semibold text-gray-900 dark:text-white" th:text="${contact.name}">Name</p>
+                      <p class="text-xs text-gray-400" th:text="${contact.email}">email</p>
+                    </div>
+                  </div>
+                </td>
+                <!-- PHONE -->
+                <td class="px-6 py-4">
+                  <i class="fa-solid fa-phone text-gray-500 mr-1"></i>
+                  <span th:text="${contact.phoneNumber}">Phone</span>
+                </td>
+                <!-- LINKS -->
+                <td class="px-6 py-4">
+                  <div class="flex items-center space-x-2">
+                    <span
+                      th:classappend="${contact.favorite} ? 'bg-green-500' : 'bg-gray-300'"
+                      class="w-3 h-3 rounded-full inline-block"
+                    ></span>
+                    <a
+                      th:if="${contact.websiteLink != null and !contact.websiteLink.isEmpty()}"
+                      th:href="${contact.websiteLink}"
+                      target="_blank"
+                      class="text-blue-500 hover:text-blue-700"
+                    ><i class="fa-solid fa-link"></i></a>
+                    <a
+                      th:if="${contact.linkedInLink != null and !contact.linkedInLink.isEmpty()}"
+                      th:href="${contact.linkedInLink}"
+                      target="_blank"
+                      class="text-blue-700 hover:text-blue-900"
+                    ><i class="fa-brands fa-linkedin"></i></a>
+                  </div>
+                </td>
+                <!-- ACTION -->
+                <td class="px-6 py-4">
+                  <div class="flex items-center space-x-3">
+                    <!-- delete -->
+                    <a
+                      th:href="@{'/user/contacts/delete/' + ${contact.id}}"
+                      class="text-red-500 hover:text-red-700 cursor-pointer"
+                      title="Delete"
+                    ><i class="fa-solid fa-trash"></i></a>
+                    <!-- update/edit -->
+                    <a
+                      th:href="@{'/user/contacts/view/' + ${contact.id}}"
+                      class="text-yellow-500 hover:text-yellow-700 cursor-pointer"
+                      title="Update"
+                    ><i class="fa-solid fa-pen"></i></a>
+                    <!-- view -->
+                    <a
+                      th:href="@{'/user/contacts/view/' + ${contact.id}}"
+                      class="text-green-500 hover:text-green-700 cursor-pointer"
+                      title="View"
+                    ><i class="fa-solid fa-eye"></i></a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- no contacts message -->
+        <div th:if="${pageContact.isEmpty()}" class="text-center mt-10 text-gray-500">
+          <p>No contacts found. <a th:href="@{'/user/contacts/add'}" class="text-blue-600 hover:underline">Add Contact</a></p>
+        </div>
+
+        <!-- pagination -->
+        <div th:if="${pageContact.totalPages > 1}" class="flex justify-center mt-6 space-x-2">
+          <!-- Previous — sirf tab dikhao jab first page na ho -->
+          <a
+            th:if="${pageContact.number > 0}"
+            th:href="@{/user/contacts(page=${pageContact.number - 1}, size=${pageSize})}"
+            class="px-3 py-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+          >Previous</a>
+
+          <!-- Page Numbers -->
+          <th:block th:each="i : ${#numbers.sequence(0, pageContact.totalPages - 1)}">
+            <a
+              th:href="@{/user/contacts(page=${i}, size=${pageSize})}"
+              th:text="${i + 1}"
+              th:classappend="${pageContact.number == i} ? 'bg-blue-600 text-white border-blue-600' : 'text-gray-600 border-gray-300 hover:bg-gray-100 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700'"
+              class="px-3 py-2 rounded border"
+            ></a>
+          </th:block>
+
+          <!-- Next — sirf tab dikhao jab last page na ho -->
+          <a
+            th:if="${pageContact.number < pageContact.totalPages - 1}"
+            th:href="@{/user/contacts(page=${pageContact.number + 1}, size=${pageSize})}"
+            class="px-3 py-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+          >Next</a>
+        </div>
+
+      </div>
+    </div>
+    <script>
+      console.log("Contacts page");
+    </script>
+  </body>
+</html>
