@@ -52,8 +52,8 @@ public class ContactController {
     }
 
     @RequestMapping(value = "/add", method = RequestMethod.POST)
-    public String saveContact(@Valid @ModelAttribute ContactForm contactForm, Authentication authentication,
-            BindingResult result, HttpSession session) {
+    public String saveContact(@Valid @ModelAttribute ContactForm contactForm, BindingResult result,
+            Authentication authentication, HttpSession session) {
 
         if (result.hasErrors()) {
             session.setAttribute("message", Message.builder()
@@ -66,9 +66,13 @@ public class ContactController {
         String username = Helper.getEmailOfLoggedInUser(authentication);
         User user = userService.getUserByEmail(username);
         String filename = UUID.randomUUID().toString();
+        String fileURL = null;
 
-        logger.info("file infomation :{}", contactForm.getContactImage());
-        String fileURL = imageService.uploadImage(contactForm.getContactImage(), filename);
+        // image process — sirf tab upload karo jab file empty na ho
+        if (contactForm.getContactImage() != null && !contactForm.getContactImage().isEmpty()) {
+            logger.info("file infomation :{}", contactForm.getContactImage());
+            fileURL = imageService.uploadImage(contactForm.getContactImage(), filename);
+        }
 
         Contact contact = new Contact();
         contact.setName(contactForm.getName());
