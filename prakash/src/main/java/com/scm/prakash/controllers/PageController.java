@@ -104,6 +104,7 @@ public class PageController {
         user.setAbout(userForm.getAbout());
         user.setProfilePic(null);
         user.setProvider(Providers.SELF);
+        user.setEnable(false);
 
         User saveUser= userService.saveUser(user);
         System.out.println("user saved:");

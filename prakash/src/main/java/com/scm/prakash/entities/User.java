@@ -47,7 +47,7 @@ public class User  implements UserDetails{
     private String phoneNumber;
 
     // infomation
-    private boolean enable=true;
+    private boolean enable=false;
     private boolean emailVerified=false;
     private boolean phoneVerified =false;
 
