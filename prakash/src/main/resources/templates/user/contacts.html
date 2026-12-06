@@ -116,11 +116,12 @@
                       title="Update"
                     ><i class="fa-solid fa-pen"></i></a>
                     <!-- view -->
-                    <a
+                    <button
+                     onclick="openContactModal()"
                       th:href="@{'/user/contacts/view/' + ${contact.id}}"
                       class="text-green-500 hover:text-green-700 cursor-pointer"
                       title="View"
-                    ><i class="fa-solid fa-eye"></i></a>
+                    ><i class="fa-solid fa-eye"></i></button>
                   </div>
                 </td>
               </tr>
@@ -159,9 +160,11 @@
             class="px-3 py-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
           >Next</a>
         </div>
+      <div th:replace="~{user/contact_modals :: contact}"></div>
 
       </div>
     </div>
+    <script data-th-src="@{'/js/contacts.js'}"></script>
     <script>
       console.log("Contacts page");
     </script>
