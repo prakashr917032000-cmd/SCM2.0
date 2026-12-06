@@ -41,6 +41,8 @@ public class ContactServiceImpl implements ContactService {
         contactOld.setFavorite(contact.isFavorite());
         contactOld.setWebsiteLink(contact.getWebsiteLink());
         contactOld.setLinkedInLink(contact.getLinkedInLink());
+        contactOld.setCloudinaryImagePublicId(contact.getCloudinaryImagePublicId());
+     
         return contactRepo.save(contactOld);
     }
 

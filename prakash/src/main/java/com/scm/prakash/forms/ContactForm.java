@@ -35,4 +35,6 @@ public class ContactForm {
   // resolution
   //type  
     private MultipartFile contactImage;
+
+    private String picture;
 }

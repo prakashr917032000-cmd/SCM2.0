@@ -10,7 +10,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -145,13 +147,80 @@ public class ContactController {
     // delete contact
     @RequestMapping("/delete/{contactId}")
     public String deleteContact(
-            @org.springframework.web.bind.annotation.PathVariable("contactId") String contactId,
-            HttpSession session) {
+            @PathVariable("contactId") String contactId,HttpSession session) {
+
         contactService.delete(contactId);
-        session.setAttribute("message", Message.builder()
-                .content("Contact is Deleted successfully !!")
-                .type(MessageType.green)
-                .build());
+        session.setAttribute("message",
+            Message.builder()
+            .content("Contact is Deleted successfully !!")
+            .type(MessageType.green)
+            .build()
+        );
         return "redirect:/user/contacts";
     }
+
+    // update contact form view
+    @GetMapping("/view/{contactId}")
+    public String updateContactFormView(
+        @PathVariable  ("contactId") String contactId,
+        Model model
+    ){
+      var contact=contactService.getById(contactId) ; 
+
+    ContactForm contactForm=new ContactForm();
+    contactForm.setName(contact.getName());
+    contactForm.setEmail(contact.getEmail());
+    contactForm.setPhoneNumber(contact.getPhoneNumber());
+    contactForm.setAddress(contact.getAddress());
+    contactForm.setDescription(contact.getDescription());
+    contactForm.setFavorite(contact.isFavorite());
+    contactForm.setWebsiteLink(contact.getWebsiteLink());
+    contactForm.setLinkedInLink(contact.getLinkedInLink());
+    contactForm.setPicture(contact.getPicture());
+    
+    model.addAttribute("contactForm",contactForm);
+    model.addAttribute("contactId",contactId);
+  return "user/update_contact_view";
+    }
+
+    @RequestMapping (value ="/update/{contactId}",method =RequestMethod.POST)
+    public  String updateContact(@PathVariable("contactId") String contactId,
+  @Valid @ModelAttribute  ContactForm contactForm,
+BindingResult bindingResult,HttpSession session,
+Model model){
+    // upadate  the contact
+    if(bindingResult.hasErrors()){
+        return "user/update_contact_view/" ;
+    }
+    var con=contactService.getById(contactId);
+    con.setId(contactId);
+    con.setName(contactForm.getName());
+    con.setEmail(contactForm.getEmail());
+    con.setPhoneNumber(contactForm.getPhoneNumber());
+    con.setAddress(contactForm.getAddress());
+    con.setDescription(contactForm.getDescription());
+    con.setFavorite(contactForm.isFavorite());
+    con.setWebsiteLink(contactForm.getWebsiteLink());
+    con.setLinkedInLink(contactForm.getLinkedInLink());
+    // con.setPicture(contactForm.getPicture());
+    //process image
+ if(contactForm.getContactImage()!=null && !contactForm.getContactImage().isEmpty()){
+     logger.info("file is not empty");
+    String fileName=UUID.randomUUID().toString();
+  String imageUrl=  imageService.uploadImage(contactForm.getContactImage(), fileName);
+  con.setCloudinaryImagePublicId(imageUrl);
+  con.setPicture(imageUrl);
+ }
+ else{
+    logger.info("file is empty");
+ }
+
+
+   var upadateCon= contactService.update(con);
+   session.setAttribute("message", Message.builder()
+       .content("Contact updated successfully")
+       .type(MessageType.green)
+       .build());
+    return "redirect:/user/contacts/view/" + contactId;
+}
 }
