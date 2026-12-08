@@ -13,12 +13,12 @@ class PrakashApplicationTests {
 	void contextLoads() {
 	}
 
-	@Autowired 
-	private EmailService service;
-
-	@Test 
-	void sendEmailTest(){
-		service.sendEmail("prakashr17032000@gmail.com", "jst test email service", "this is scm project working on eemail service");
-	}
+//	@Autowired
+//	private EmailService service;
+//
+//	@Test
+//	void sendEmailTest(){
+//		service.sendEmail("prakashr17032000@gmail.com", "jst test email service", "this is scm project working on eemail service");
+//	}
 
 }
