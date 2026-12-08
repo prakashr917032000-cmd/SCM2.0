@@ -66,6 +66,8 @@ private List<Contact>contacts=new ArrayList<>();
 
 @ElementCollection(fetch = FetchType.EAGER) 
  private List<String>rollList=new ArrayList<>();
+
+ private  String emailToken;
 @Override
 public Collection<? extends GrantedAuthority> getAuthorities() {
     // List of roles[USER,ADMIN]

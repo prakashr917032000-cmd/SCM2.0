@@ -12,8 +12,10 @@ import org.springframework.stereotype.Service;
 
 import com.scm.prakash.entities.User;
 import com.scm.prakash.helpers.AppConstants;
+import com.scm.prakash.helpers.Helper;
 import com.scm.prakash.helpers.ResourceNotFoundException;
 import com.scm.prakash.repositories.UserRepo;
+import com.scm.prakash.services.EmailService;
 import com.scm.prakash.services.UserService;
 @Service 
 public class UserServiceImpl implements  UserService{
@@ -22,6 +24,8 @@ public class UserServiceImpl implements  UserService{
   @Autowired 
   private PasswordEncoder passwordEncoder;
     private  Logger logger=LoggerFactory.getLogger(this.getClass());
+  @Autowired 
+    private  EmailService emailService; 
     
 
     @Override
@@ -63,7 +67,14 @@ public class UserServiceImpl implements  UserService{
         // set user role
         user.setRollList(List.of(AppConstants.ROLE_USER));
         logger.info(user.getProvider().toString());
-       return userRepo.save(user);
+        
+     
+       String emailToken=UUID.randomUUID().toString();
+       user.setEmailToken(emailToken);
+         User savedUser= userRepo.save(user);
+      String emailLink=Helper.getLinkForEmailVerification(emailToken);
+      emailService.sendEmail(savedUser.getEmail(), "verify Account: smart contact Manager", emailLink);
+      return savedUser;
     }
 
     @Override
