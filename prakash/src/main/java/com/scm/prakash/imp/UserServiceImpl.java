@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.scm.prakash.entities.User;
 import com.scm.prakash.helpers.AppConstants;
@@ -26,7 +27,8 @@ public class UserServiceImpl implements  UserService{
     private  Logger logger=LoggerFactory.getLogger(this.getClass());
   @Autowired 
     private  EmailService emailService; 
-    
+    @Autowired
+     private Helper helper;
 
     @Override
     public void deleteUser(String id) {
@@ -58,6 +60,7 @@ public class UserServiceImpl implements  UserService{
     }
 
     @Override
+    @Transactional
     public User saveUser(User user) {
         String userId=UUID.randomUUID().toString();
         user.setUserId(userId);
@@ -72,7 +75,7 @@ public class UserServiceImpl implements  UserService{
        String emailToken=UUID.randomUUID().toString();
        user.setEmailToken(emailToken);
          User savedUser= userRepo.save(user);
-      String emailLink=Helper.getLinkForEmailVerification(emailToken);
+      String emailLink=helper.getLinkForEmailVerification(emailToken);
       emailService.sendEmail(savedUser.getEmail(), "verify Account: smart contact Manager", emailLink);
       return savedUser;
     }

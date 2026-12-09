@@ -41,7 +41,9 @@ public class PrakashApplication implements CommandLineRunner {
 			user.setAbout("This is Dummy user created initially");
 			user.setPhoneVerified(true);
 
+		userRepo.findByEmail("admin@gmail.com").ifPresentOrElse((user1)->{}, ()->{
 			userRepo.save(user);
+		});
 		}
 
 		System.out.println("SCM project is start from here");
